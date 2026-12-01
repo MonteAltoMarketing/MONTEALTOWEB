@@ -68,6 +68,7 @@ h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--lime) 6
 .card-sub{color:var(--ink-60);font-size:.95rem;margin:.45rem 0 1.3rem}
 .form-grid{display:grid;gap:.9rem}
 .field label{display:block;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-60);margin-bottom:.4rem}
+.field label span{text-transform:none;letter-spacing:0;font-weight:400;opacity:.7}
 .field input,.field textarea{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--gray-light);
   border:1px solid transparent;border-radius:12px;padding:.9rem 1rem;transition:border-color .25s,background-color .25s;resize:vertical}
 .field input::placeholder,.field textarea::placeholder{color:var(--ink-40)}
@@ -182,11 +183,11 @@ section.band{padding-block:clamp(3.2rem,8vw,6rem)}
     <div class="card" id="reserva">
       <h2>Reserva tu reunión gratuita</h2>
       <p class="card-sub">Cuéntanos a qué te dedicas y te decimos qué haríamos con tu marca.</p>
-      <form class="form" id="contactForm" novalidate>
+      <form class="form" id="contactForm" autocomplete="on" novalidate>
         <div class="form-grid">
           <div class="field">
             <label for="f-nombre">Nombre</label>
-            <input type="text" id="f-nombre" name="nombre" autocomplete="name" required>
+            <input type="text" id="f-nombre" name="nombre" autocomplete="name" placeholder="Tu nombre" required>
           </div>
           <div class="field">
             <label for="f-tel">WhatsApp</label>
@@ -194,7 +195,11 @@ section.band{padding-block:clamp(3.2rem,8vw,6rem)}
           </div>
           <div class="field">
             <label for="f-marca">Tu negocio o cuenta</label>
-            <input type="text" id="f-marca" name="marca" placeholder="Nombre o @cuenta" required>
+            <input type="text" id="f-marca" name="marca" autocomplete="organization" placeholder="Nombre o @cuenta" required>
+          </div>
+          <div class="field">
+            <label for="f-email">Email <span>opcional</span></label>
+            <input type="email" id="f-email" name="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com">
           </div>
           <div class="field">
             <label for="f-msg">¿A qué te dedicas?</label>
@@ -205,7 +210,6 @@ section.band{padding-block:clamp(3.2rem,8vw,6rem)}
           <label for="f-web">No rellenes esto</label>
           <input type="text" id="f-web" name="website" tabindex="-1" autocomplete="off">
         </div>
-        <input type="hidden" name="email" value="">
         <input type="hidden" name="origen" id="f-origen" value="landing reunion">
         <button type="submit" class="btn btn-primary" id="formBtn">Reservar mi reunión gratuita</button>
         <label class="consent">
@@ -248,7 +252,7 @@ section.band{padding-block:clamp(3.2rem,8vw,6rem)}
     <p class="eyebrow">Cómo funciona</p>
     <h2>Qué pasa cuando envías el formulario.</h2>
     <div class="steps">
-      <div class="step"><h3>Nos cuentas tu caso</h3><p>Cuatro datos. Con eso ya sabemos por dónde empezar a mirar.</p></div>
+      <div class="step"><h3>Nos cuentas tu caso</h3><p>Unos pocos datos. Con eso ya sabemos por dónde empezar a mirar.</p></div>
       <div class="step"><h3>Te escribimos por WhatsApp</h3><p>En menos de 24 horas, para cuadrar día y hora.</p></div>
       <div class="step"><h3>Reunión gratuita</h3><p>Miramos tus redes contigo y te decimos qué haríamos. Si no encaja, no pasa nada.</p></div>
     </div>
