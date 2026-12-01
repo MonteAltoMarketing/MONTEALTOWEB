@@ -396,12 +396,15 @@ body>.nav{position:fixed;z-index:100}
 <!-- ═══════════════ COOKIES ═══════════════ -->
 <section class="wrap">
   <h2 id="cookies">Política de cookies</h2>
-  <p>Una cookie es un archivo pequeño que una web guarda en tu dispositivo para recordar algo. Aquí no usamos ninguna.</p>
+  <p>Una cookie es un archivo pequeño que una web guarda en tu dispositivo para recordar algo. Aquí solo usamos las del píxel de Meta, y únicamente si tú lo aceptas.</p>
 
-  <h3>Esta web no te rastrea</h3>
-  <p>No tenemos Google Analytics, ni píxel de Meta, ni ninguna otra herramienta de analítica o publicidad. No sabemos quién eres hasta que nos escribes tú.</p>
+  <h3>Píxel de Meta</h3>
+  <p>Hacemos publicidad en Facebook e Instagram. Para saber si esos anuncios funcionan usamos el píxel de Meta, una herramienta de Meta Platforms Ireland Ltd. Si aceptas las cookies, el píxel registra que has visitado la web y, si nos envías el formulario, que lo has enviado. No le pasamos lo que escribes en el formulario.</p>
+  <p>El píxel instala cookies de publicidad de Meta (como <code>_fbp</code>, que dura unos tres meses). Si rechazas, no se carga y no se instala ninguna.</p>
+  <p>Tu elección se guarda en tu propio navegador para no volver a preguntarte. <a href="#cookies" onclick="if(window.maCookiesReset){maCookiesReset();}return false;">Cambiar mi elección</a>.</p>
 
-  <p>Esta web no instala cookies: ni propias ni de terceros.</p>
+  <h3>Nada más</h3>
+  <p>No tenemos Google Analytics ni ninguna otra herramienta de analítica o publicidad.</p>
 
   <h3>Vídeos de la portada</h3>
   <p>Los vídeos de la portada se sirven desde esta misma web. No se cargan desde Instagram ni desde ninguna otra plataforma, así que no instalan cookies.</p>
@@ -469,6 +472,50 @@ body>.nav{position:fixed;z-index:100}
   n.querySelectorAll('.nav-links a').forEach(function(a){ a.addEventListener('click',function(){ set(false); }); });
   document.addEventListener('click',function(e){ if(!n.contains(e.target)) set(false); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') set(false); });
+})();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════
+   COOKIES + PÍXEL DE META
+   El píxel solo se carga si el visitante acepta. La elección
+   se guarda en este navegador (clave ma_cookies: ok | no).
+   ══════════════════════════════════════════════════════════ */
+(function(){
+  var PIXEL='2397329897696570', KEY='ma_cookies';
+  function leer(){ try{ return localStorage.getItem(KEY); }catch(e){ return null; } }
+  function guardar(v){ try{ localStorage.setItem(KEY,v); }catch(e){} }
+  function pixel(){
+    if(window.fbq) return;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window,document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init',PIXEL);
+    fbq('track','PageView');
+  }
+  /* lo llama el formulario cuando el envío ha ido bien */
+  window.maLead=function(){ if(window.fbq) fbq('track','Lead'); };
+  /* para el enlace «cambiar mi elección» de la política de cookies */
+  window.maCookiesReset=function(){ try{ localStorage.removeItem(KEY); }catch(e){} location.href='index.html'; };
+
+  var v=leer();
+  if(v==='ok'){ pixel(); return; }
+  if(v==='no') return;
+  var caja=null; /* en esta página no hay banner: la elección se pide en la portada */
+  if(!caja) return;
+  caja.hidden=false;
+  setTimeout(function(){ caja.classList.add('show'); },600);
+  function cerrar(valor){
+    guardar(valor);
+    caja.classList.remove('show');
+    setTimeout(function(){ caja.hidden=true; },700);
+    if(valor==='ok') pixel();
+  }
+  document.getElementById('cookiesOk').addEventListener('click',function(){ cerrar('ok'); });
+  document.getElementById('cookiesNo').addEventListener('click',function(){ cerrar('no'); });
 })();
 </script>
 </body>
