@@ -1708,6 +1708,7 @@ body>.nav{position:fixed;z-index:100}
         if(hostname && hostname !== location.hostname) origen = hostname;
       }
       if(u.get('utm_campaign')) origen += ' / ' + u.get('utm_campaign');
+      if(u.get('utm_content')) origen += ' / ' + u.get('utm_content');
       document.getElementById('f-origen').value = origen || 'directo';
     });
 
@@ -1752,6 +1753,7 @@ body>.nav{position:fixed;z-index:100}
         .then(function(d){
           if(!d || !d.ok) throw new Error(d && d.error || 'error');
           form.classList.add('sent');
+          if(window.maLead) window.maLead();
           aviso('<b>Recibido.</b> Te escribimos por WhatsApp en menos de 24 horas.', false);
         })
         .catch(function(){
@@ -2039,6 +2041,59 @@ body>.nav{position:fixed;z-index:100}
   n.querySelectorAll('.nav-links a').forEach(function(a){ a.addEventListener('click',function(){ set(false); }); });
   document.addEventListener('click',function(e){ if(!n.contains(e.target)) set(false); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') set(false); });
+})();
+</script>
+<!-- ═══════════════ BANNER DE COOKIES ═══════════════ -->
+<div class="cookies" id="cookies" role="dialog" aria-live="polite" aria-labelledby="cookiesT" hidden>
+  <h2 id="cookiesT">¿Nos dejas usar cookies?</h2>
+  <p>Usamos el píxel de Meta para saber si nuestros anuncios funcionan. Solo se activa si aceptas, y puedes cambiar de opinión cuando quieras. <a href="legal.html#cookies">Más información</a></p>
+  <div class="cookies-btns">
+    <button type="button" class="btn" id="cookiesNo" style="border:1px solid rgba(255,255,255,.35);color:#fff;background:transparent">Rechazar</button>
+    <button type="button" class="btn btn-primary" id="cookiesOk">Aceptar</button>
+  </div>
+</div>
+<script>
+/* ══════════════════════════════════════════════════════════
+   COOKIES + PÍXEL DE META
+   El píxel solo se carga si el visitante acepta. La elección
+   se guarda en este navegador (clave ma_cookies: ok | no).
+   ══════════════════════════════════════════════════════════ */
+(function(){
+  var PIXEL='2397329897696570', KEY='ma_cookies';
+  function leer(){ try{ return localStorage.getItem(KEY); }catch(e){ return null; } }
+  function guardar(v){ try{ localStorage.setItem(KEY,v); }catch(e){} }
+  function pixel(){
+    if(window.fbq) return;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window,document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init',PIXEL);
+    fbq('track','PageView');
+  }
+  /* lo llama el formulario cuando el envío ha ido bien */
+  window.maLead=function(){ if(window.fbq) fbq('track','Lead'); };
+  /* para el enlace «cambiar mi elección» de la política de cookies */
+  window.maCookiesReset=function(){ try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); };
+
+  var v=leer();
+  if(v==='ok'){ pixel(); return; }
+  if(v==='no') return;
+  var caja=document.getElementById('cookies');
+  if(!caja) return;
+  caja.hidden=false;
+  setTimeout(function(){ caja.classList.add('show'); },600);
+  function cerrar(valor){
+    guardar(valor);
+    caja.classList.remove('show');
+    setTimeout(function(){ caja.hidden=true; },700);
+    if(valor==='ok') pixel();
+  }
+  document.getElementById('cookiesOk').addEventListener('click',function(){ cerrar('ok'); });
+  document.getElementById('cookiesNo').addEventListener('click',function(){ cerrar('no'); });
 })();
 </script>
 </body>
