@@ -504,7 +504,7 @@ body>.nav{position:fixed;z-index:100}
   var v=leer();
   if(v==='ok'){ pixel(); return; }
   if(v==='no') return;
-  var caja=document.getElementById('cookies');
+  var caja=null; /* en esta página no hay banner: la elección se pide en la portada */
   if(!caja) return;
   caja.hidden=false;
   setTimeout(function(){ caja.classList.add('show'); },600);
