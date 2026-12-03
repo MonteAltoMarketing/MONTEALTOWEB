@@ -74,6 +74,12 @@ h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--lime) 6
 .field input::placeholder,.field textarea::placeholder{color:var(--ink-40)}
 .field input:focus,.field textarea:focus{outline:none;border-color:var(--navy);background:var(--white)}
 .field input:invalid.touched,.field textarea:invalid.touched{border-color:#E2574C}
+.opts{display:grid;gap:.5rem}
+.field .opt{display:flex;align-items:center;gap:.7rem;text-transform:none;letter-spacing:0;font-weight:400;margin-bottom:0;background:var(--gray-light);border:1px solid transparent;border-radius:12px;padding:.75rem 1rem;cursor:pointer;font-size:.98rem;color:var(--ink);transition:border-color .2s,background-color .2s}
+.field .opt input{width:1.05rem;height:1.05rem;margin:0;accent-color:var(--navy);flex:none}
+.field .opt:hover{border-color:var(--ink-40)}
+.field .opt:has(input:checked){border-color:var(--navy);background:var(--white)}
+.opts.falta .field .opt,.opts.falta .opt{border-color:#E2574C}
 .btn{display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:1rem;padding:1.1rem 1.9rem;border-radius:100px;
   transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
 .btn-primary{background:var(--lime);color:var(--navy)}
@@ -205,6 +211,15 @@ section.band{padding-block:clamp(3.2rem,8vw,6rem)}
             <label for="f-msg">¿A qué te dedicas?</label>
             <textarea id="f-msg" name="mensaje" rows="2" placeholder="En una frase: qué vendes y a quién." required></textarea>
           </div>
+          <div class="field">
+            <label id="l-sit">¿En qué punto estás con tus redes?</label>
+            <div class="opts" id="f-sit" role="radiogroup" aria-labelledby="l-sit">
+              <label class="opt"><input type="radio" name="situacion" value="Las llevo yo, pero no tengo tiempo" required> Las llevo yo, pero no tengo tiempo</label>
+              <label class="opt"><input type="radio" name="situacion" value="Tengo a alguien, pero no da resultados"> Tengo a alguien, pero no da resultados</label>
+              <label class="opt"><input type="radio" name="situacion" value="No las estoy trabajando y quiero empezar"> No las estoy trabajando y quiero empezar</label>
+              <label class="opt"><input type="radio" name="situacion" value="Solo estoy mirando, por ahora"> Solo estoy mirando, por ahora</label>
+            </div>
+          </div>
         </div>
         <div class="hp" aria-hidden="true">
           <label for="f-web">No rellenes esto</label>
@@ -312,6 +327,10 @@ section.band{padding-block:clamp(3.2rem,8vw,6rem)}
     if(e.target.matches('input,textarea')) e.target.classList.add('touched');
   }, true);
 
+  form.addEventListener('change', function(e){
+    if(e.target.name==='situacion') document.getElementById('f-sit').classList.remove('falta');
+  });
+
   function aviso(texto, esError){
     msg.innerHTML = texto;
     msg.className = 'form-msg show' + (esError ? ' error' : '');
@@ -321,12 +340,14 @@ section.band{padding-block:clamp(3.2rem,8vw,6rem)}
     ev.preventDefault();
     if(!form.checkValidity()){
       form.querySelectorAll('input,textarea').forEach(function(c){ c.classList.add('touched'); });
+      document.getElementById('f-sit').classList.toggle('falta', !form.querySelector('input[name=situacion]:checked'));
       var primero = form.querySelector(':invalid');
       if(primero) primero.focus();
       var falta = document.getElementById('f-consent');
       aviso(falta && !falta.checked && primero === falta
         ? 'Para enviarlo tienes que aceptar la pol&iacute;tica de privacidad.'
-        : (primero && primero.id==='f-tel' ? 'Pon tu número de WhatsApp para poder escribirte.' : 'Revisa los campos marcados en rojo.'), true);
+        : (primero && primero.id==='f-tel' ? 'Pon tu número de WhatsApp para poder escribirte.'
+          : (primero && primero.name==='situacion' ? 'Dinos en qué punto estás con tus redes.' : 'Revisa los campos marcados en rojo.')), true);
       return;
     }
     btn.disabled = true;
@@ -336,12 +357,15 @@ section.band{padding-block:clamp(3.2rem,8vw,6rem)}
 
     var datos = new URLSearchParams(new FormData(form));
     datos.delete('consentimiento');
+    /* la situación va también delante del mensaje: así llega a la hoja, al aviso por email y a la IA */
+    var sit = datos.get('situacion') || '';
+    if(sit) datos.set('mensaje', '[' + sit + '] ' + (datos.get('mensaje') || ''));
     fetch(ENDPOINT, { method:'POST', body:datos })
       .then(function(r){ return r.json().catch(function(){ return {ok:r.ok}; }); })
       .then(function(d){
         if(!d || !d.ok) throw new Error(d && d.error || 'error');
         form.classList.add('sent');
-        if(window.maLead) window.maLead();
+        if(window.maLead) window.maLead(sit);
         aviso('<b>Recibido.</b> Te escribimos por WhatsApp en menos de 24 horas para cuadrar la reunión.', false);
       })
       .catch(function(){
@@ -375,7 +399,12 @@ section.band{padding-block:clamp(3.2rem,8vw,6rem)}
     fbq('track','PageView');
   }
   /* lo llama el formulario cuando el envío ha ido bien */
-  window.maLead=function(){ if(window.fbq) fbq('track','Lead'); };
+  /* «Solo estoy mirando» no cuenta como Lead para Meta: así la campaña aprende de los leads buenos */
+  window.maLead=function(sit){
+    if(!window.fbq) return;
+    if(/^Solo estoy mirando/.test(sit||'')) fbq('trackCustom','LeadMirando');
+    else fbq('track','Lead',{content_category: sit||''});
+  };
   /* para el enlace «cambiar mi elección» de la política de cookies */
   window.maCookiesReset=function(){ try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); };
 
