@@ -196,7 +196,7 @@ section.band{padding-block:clamp(3.2rem,8vw,6rem)}
             <input type="text" id="f-nombre" name="nombre" autocomplete="name" placeholder="Tu nombre" required>
           </div>
           <div class="field">
-            <label for="f-tel">WhatsApp</label>
+            <label for="f-tel">Número de teléfono</label>
             <input type="tel" id="f-tel" name="telefono" autocomplete="tel" inputmode="tel" placeholder="+34 600 000 000" pattern="[+]?[0-9 ()\-]{9,20}" required>
           </div>
           <div class="field">
@@ -346,7 +346,7 @@ section.band{padding-block:clamp(3.2rem,8vw,6rem)}
       var falta = document.getElementById('f-consent');
       aviso(falta && !falta.checked && primero === falta
         ? 'Para enviarlo tienes que aceptar la pol&iacute;tica de privacidad.'
-        : (primero && primero.id==='f-tel' ? 'Pon tu número de WhatsApp para poder escribirte.'
+        : (primero && primero.id==='f-tel' ? 'Pon tu número de teléfono para poder escribirte.'
           : (primero && primero.name==='situacion' ? 'Dinos en qué punto estás con tus redes.' : 'Revisa los campos marcados en rojo.')), true);
       return;
     }
